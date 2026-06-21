@@ -399,6 +399,266 @@ a:hover {
     margin-right: 5px;
 }
 
+/* ======================================== */
+/* Account Frozen View Styles               */
+/* ======================================== */
+
+.frozen-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0 20px 0;
+}
+
+.frozen-icon {
+    margin-bottom: 20px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+}
+
+.frozen-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff4d4f;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.frozen-reason-box,
+.frozen-detail-box,
+.frozen-unfreeze-box,
+.frozen-time-box {
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background: #fafafa;
+    border-radius: 6px;
+    border-left: 3px solid #ff4d4f;
+}
+
+.frozen-detail-box {
+    border-left-color: #faad14;
+    background: #fffbe6;
+}
+
+.frozen-unfreeze-box {
+    border-left-color: #52c41a;
+    background: #f6ffed;
+}
+
+.frozen-time-box {
+    border-left-color: #1890ff;
+    background: #e6f7ff;
+}
+
+.frozen-reason-label,
+.frozen-detail-label,
+.frozen-unfreeze-label,
+.frozen-time-label {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.frozen-reason-text {
+    font-size: 15px;
+    color: #ff4d4f;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.frozen-detail-text {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.7;
+}
+
+.frozen-unfreeze-text {
+    font-size: 13px;
+    color: #389e0d;
+    line-height: 1.7;
+}
+
+.frozen-unfreeze-text strong {
+    color: #237804;
+}
+
+.frozen-time-text {
+    font-size: 16px;
+    color: #1890ff;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+}
+
+.frozen-actions {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 25px;
+}
+
+.unfreeze-btn {
+    flex: 1;
+    height: 46px;
+    background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(82, 196, 26, 0.3);
+}
+
+.unfreeze-btn:hover {
+    background: linear-gradient(135deg, #73d13d 0%, #52c41a 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(82, 196, 26, 0.4);
+}
+
+.unfreeze-btn:active {
+    transform: translateY(0);
+}
+
+.back-login-btn {
+    flex: 1;
+    height: 46px;
+    background: #fff;
+    color: #666;
+    font-size: 16px;
+    font-weight: 500;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.back-login-btn:hover {
+    color: #1890ff;
+    border-color: #1890ff;
+    background: #e6f7ff;
+}
+
+.frozen-customer-service {
+    width: 100%;
+    padding-top: 20px;
+    border-top: 1px dashed #e8e8e8;
+}
+
+.cs-divider {
+    text-align: center;
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.cs-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e8e8e8;
+}
+
+.cs-divider span {
+    display: inline-block;
+    padding: 0 12px;
+    background: #fff;
+    color: #999;
+    font-size: 12px;
+    position: relative;
+}
+
+.cs-title {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.cs-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cs-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    background: #f5f5f5;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #666;
+    transition: all 0.2s ease;
+}
+
+.cs-link:hover {
+    background: #e6f7ff;
+    color: #1890ff;
+    text-decoration: none;
+}
+
+.cs-link svg {
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+/* Frozen View specific icon color variants */
+.frozen-icon.location svg {
+    fill: #fa8c16 !important;
+}
+
+.frozen-icon.complaint svg {
+    fill: #722ed1 !important;
+}
+
+.frozen-title.location {
+    color: #fa8c16;
+}
+
+.frozen-title.complaint {
+    color: #722ed1;
+}
+
+.frozen-reason-box.location {
+    border-left-color: #fa8c16;
+}
+
+.frozen-reason-box.complaint {
+    border-left-color: #722ed1;
+}
+
+.frozen-reason-text.location {
+    color: #d46b08;
+}
+
+.frozen-reason-text.complaint {
+    color: #531dab;
+}
+
 /* Toast Notification Styles */
 .toast-container {
     position: fixed;
