@@ -659,6 +659,387 @@ a:hover {
     color: #531dab;
 }
 
+/* ======================================== */
+/* Modal Styles                             */
+/* ======================================== */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-content {
+    background: #fff;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.modal-close:hover {
+    background: #f5f5f5;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #f0f0f0;
+    background: #fafafa;
+    border-radius: 0 0 12px 12px;
+}
+
+.modal-btn {
+    flex: 1;
+    height: 44px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+.modal-btn.cancel {
+    background: #fff;
+    color: #666;
+    border: 1px solid #d9d9d9;
+}
+
+.modal-btn.cancel:hover {
+    color: #1890ff;
+    border-color: #1890ff;
+}
+
+.modal-btn.confirm {
+    background: linear-gradient(135deg, #3370ff 0%, #1890ff 100%);
+    color: #fff;
+}
+
+.modal-btn.confirm:hover {
+    background: linear-gradient(135deg, #598cff 0%, #3370ff 100%);
+    transform: translateY(-1px);
+}
+
+.modal-btn.confirm:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Verification Info */
+.verification-info {
+    background: #e6f7ff;
+    border: 1px solid #91d5ff;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #0050b3;
+    line-height: 1.6;
+}
+
+/* Phone Verification Step */
+.phone-number-display {
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #666;
+}
+
+.phone-label {
+    color: #999;
+}
+
+.phone-value {
+    color: #333;
+    font-weight: 500;
+    margin-left: 8px;
+}
+
+.code-group {
+    margin-bottom: 8px;
+}
+
+.code-wrapper {
+    gap: 8px;
+}
+
+.code-input {
+    flex: 1;
+    letter-spacing: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+}
+
+.send-code-btn {
+    height: 36px;
+    padding: 0 16px;
+    background: #3370ff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+    margin-right: 8px;
+}
+
+.send-code-btn:hover {
+    background: #2858cc;
+}
+
+.send-code-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.code-error {
+    color: #ff4d4f;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* Location Confirmation Step */
+.location-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 8px;
+}
+
+.location-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.location-item.current {
+    justify-content: flex-end;
+}
+
+.location-icon {
+    font-size: 24px;
+}
+
+.location-label {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 2px;
+}
+
+.location-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.location-item.current .location-value {
+    color: #fa8c16;
+}
+
+.location-arrow {
+    font-size: 20px;
+    color: #ccc;
+    margin: 0 12px;
+}
+
+.location-device {
+    background: #fff7e6;
+    border: 1px solid #ffd591;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.device-info,
+.device-time {
+    font-size: 13px;
+    color: #d46b08;
+    margin-bottom: 4px;
+}
+
+.device-time {
+    margin-bottom: 0;
+}
+
+.device-label {
+    color: #999;
+    margin-right: 4px;
+}
+
+.confirm-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.confirm-checkbox input {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Security Check Step */
+.security-warn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fffbe6;
+    border: 1px solid #ffe58f;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #d46b08;
+    line-height: 1.5;
+}
+
+.security-questions {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.question-item {
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 8px;
+}
+
+.question-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.question-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.option-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.option-label:hover {
+    background: #f0f0f0;
+}
+
+.option-label input {
+    flex-shrink: 0;
+}
+
+/* Loading State */
+.verification-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #f0f0f0;
+    border-top-color: #3370ff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-text {
+    font-size: 14px;
+    color: #666;
+}
+
 /* Toast Notification Styles */
 .toast-container {
     position: fixed;

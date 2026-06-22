@@ -213,6 +213,109 @@
             </div>
         </footer>
     </div>
+
+    <!-- Unfreeze Verification Modal -->
+    <div class="modal-overlay" id="unfreezeModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">身份验证</h3>
+                <button class="modal-close" id="modalCloseBtn">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="#999">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="verification-info" id="verificationInfo"></div>
+                
+                <!-- Phone Verification -->
+                <div class="verification-step" id="phoneStep">
+                    <div class="phone-number-display">
+                        <span class="phone-label">绑定手机：</span>
+                        <span class="phone-value">138****8888</span>
+                    </div>
+                    <div class="input-group code-group">
+                        <div class="input-wrapper code-wrapper">
+                            <input type="text" class="input-field code-input" id="verifyCode" placeholder="请输入6位验证码" maxlength="6">
+                            <button class="send-code-btn" id="sendCodeBtn">获取验证码</button>
+                        </div>
+                    </div>
+                    <div class="code-error" id="codeError" style="display: none;">验证码错误，请重新输入</div>
+                </div>
+
+                <!-- Location Confirmation -->
+                <div class="verification-step" id="locationStep" style="display: none;">
+                    <div class="location-info">
+                        <div class="location-item">
+                            <span class="location-icon">📍</span>
+                            <div>
+                                <div class="location-label">常用登录地</div>
+                                <div class="location-value">北京市朝阳区</div>
+                            </div>
+                        </div>
+                        <div class="location-arrow">→</div>
+                        <div class="location-item current">
+                            <span class="location-icon">⚠️</span>
+                            <div>
+                                <div class="location-label">当前登录地</div>
+                                <div class="location-value" id="currentLocation">广东省深圳市</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="location-device">
+                        <div class="device-info">
+                            <span class="device-label">设备信息：</span>
+                            <span class="device-value">MacBook Pro / Chrome 120.0</span>
+                        </div>
+                        <div class="device-time">
+                            <span class="device-label">登录时间：</span>
+                            <span class="device-value" id="loginTime">2026-06-22 14:30:25</span>
+                        </div>
+                    </div>
+                    <label class="confirm-checkbox">
+                        <input type="checkbox" id="locationConfirm"> 确认是本人操作，以上地点为我当前位置
+                    </label>
+                </div>
+
+                <!-- Security Check -->
+                <div class="verification-step" id="securityStep" style="display: none;">
+                    <div class="security-warn">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="#faad14">
+                            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                        </svg>
+                        <div>为保障您的账号安全，请完成以下安全检查</div>
+                    </div>
+                    <div class="security-questions">
+                        <div class="question-item">
+                            <div class="question-title">1. 您的账号是否存在以下异常行为？</div>
+                            <div class="question-options">
+                                <label class="option-label"><input type="radio" name="q1" value="no"> 没有，账号使用正常</label>
+                                <label class="option-label"><input type="radio" name="q1" value="yes"> 存在，可能被盗用</label>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <div class="question-title">2. 是否需要修改账号密码？</div>
+                            <div class="question-options">
+                                <label class="option-label"><input type="radio" name="q2" value="no"> 暂时不需要</label>
+                                <label class="option-label"><input type="radio" name="q2" value="yes"> 立即修改密码</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="verification-loading" id="verificationLoading" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text" id="loadingText">正在验证身份...</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" id="modalCancelBtn">取消</button>
+                <button class="modal-btn confirm" id="modalConfirmBtn">确认解冻</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/script.js"></script>
 </body>
 </html>

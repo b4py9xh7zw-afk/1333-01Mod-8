@@ -10,27 +10,33 @@ const FREEZE_REASONS = {
         unfreeze: '<strong>方式一（推荐）：</strong>点击下方"立即解冻"按钮，通过手机验证码快速解冻；<br><strong>方式二：</strong>等待冻结时间结束后自动解冻；<br><strong>方式三：</strong>通过"忘记密码"重置密码后立即解锁。',
         durationMinutes: 30,
         showCountdown: true,
-        themeClass: ''
+        themeClass: '',
+        verificationType: 'phone',
+        verificationInfo: '为了确保是本人操作，请使用绑定手机接收验证码完成身份验证。'
     },
     location_risk: {
         type: 'location_risk',
         title: '账号存在异地登录风险',
         reason: '检测到非常用地点登录',
         detail: '系统检测到本次登录地点与您的常用登录地存在较大差异（上次登录：北京市，本次登录：广东省深圳市）。为保障账号安全，系统已临时限制登录，需要您验证身份后才能继续使用。',
-        unfreeze: '<strong>方式一（推荐）：</strong>点击下方"立即解冻"按钮，通过绑定手机短信验证码验证身份；<br><strong>方式二：</strong>使用网易邮箱App扫码验证后解锁；<br><strong>方式三：</strong>联系人工客服审核解冻。',
+        unfreeze: '<strong>方式一（推荐）：</strong>点击下方"立即解冻"按钮，确认登录地点并验证身份；<br><strong>方式二：</strong>使用网易邮箱App扫码验证后解锁；<br><strong>方式三：</strong>联系人工客服审核解冻。',
         durationMinutes: 0,
         showCountdown: false,
-        themeClass: 'location'
+        themeClass: 'location',
+        verificationType: 'location',
+        verificationInfo: '检测到非常用地点登录，请确认当前登录信息是您本人操作。'
     },
     complaint_protection: {
         type: 'complaint_protection',
         title: '账号因投诉被保护性冻结',
         reason: '账号收到安全投诉',
         detail: '系统收到针对该账号的安全投诉（可能涉及发送垃圾邮件、异常行为等）。为防止账号被盗用后对您和他人造成影响，已启动保护性冻结机制，请您核实账号使用情况。',
-        unfreeze: '<strong>方式一：</strong>点击下方"立即解冻"按钮，完成身份验证和安全检查后解冻；<br><strong>方式二：</strong>登录网易账号安全中心检查账号安全状态；<br><strong>方式三：</strong>联系人工客服说明情况，审核通过后解冻。',
+        unfreeze: '<strong>方式一：</strong>点击下方"立即解冻"按钮，完成安全检查后解冻；<br><strong>方式二：</strong>登录网易账号安全中心检查账号安全状态；<br><strong>方式三：</strong>联系人工客服说明情况，审核通过后解冻。',
         durationMinutes: 0,
         showCountdown: false,
-        themeClass: 'complaint'
+        themeClass: 'complaint',
+        verificationType: 'security',
+        verificationInfo: '账号因安全投诉被保护性冻结，请完成安全检查以确认账号使用情况。'
     }
 };
 
@@ -42,6 +48,9 @@ const MAX_LOGIN_ATTEMPTS = 5;
 let currentFreezeType = null;
 let freezeStartTime = null;
 let countdownTimer = null;
+let codeCountdownTimer = null;
+let currentCode = null;
+let codeSent = false;
 
 // ============================================
 // Original Toggle Functions
@@ -232,21 +241,191 @@ function startCountdown(totalSeconds) {
     countdownTimer = setInterval(updateCountdown, 1000);
 }
 
-function handleUnfreeze() {
-    showToast('正在跳转到身份验证页面...', 'info');
+// ============================================
+// Unfreeze Modal Functions
+// ============================================
+
+function openUnfreezeModal() {
+    const config = FREEZE_REASONS[currentFreezeType];
+    if (!config) return;
+
+    const modal = document.getElementById('unfreezeModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const verificationInfo = document.getElementById('verificationInfo');
+    const phoneStep = document.getElementById('phoneStep');
+    const locationStep = document.getElementById('locationStep');
+    const securityStep = document.getElementById('securityStep');
+    const verificationLoading = document.getElementById('verificationLoading');
+    const confirmBtn = document.getElementById('modalConfirmBtn');
+    const codeInput = document.getElementById('verifyCode');
+    const codeError = document.getElementById('codeError');
+    const locationConfirm = document.getElementById('locationConfirm');
+    const currentLocation = document.getElementById('currentLocation');
+    const loginTime = document.getElementById('loginTime');
+
+    const now = new Date();
+    const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    loginTime.textContent = timeStr;
+
+    const locations = ['广东省深圳市', '上海市浦东新区', '浙江省杭州市', '江苏省南京市'];
+    currentLocation.textContent = locations[Math.floor(Math.random() * locations.length)];
+
+    modalTitle.textContent = config.title.includes('异地') ? '异地登录确认' : 
+                            config.title.includes('投诉') ? '安全检查' : '身份验证';
+    verificationInfo.textContent = config.verificationInfo;
+
+    phoneStep.style.display = 'none';
+    locationStep.style.display = 'none';
+    securityStep.style.display = 'none';
+    verificationLoading.style.display = 'none';
+    codeError.style.display = 'none';
+    confirmBtn.disabled = true;
+    codeInput.value = '';
+    codeSent = false;
+    currentCode = null;
+    if (codeCountdownTimer) {
+        clearInterval(codeCountdownTimer);
+        codeCountdownTimer = null;
+    }
+    const sendCodeBtn = document.getElementById('sendCodeBtn');
+    sendCodeBtn.disabled = false;
+    sendCodeBtn.textContent = '获取验证码';
     
-    setTimeout(() => {
-        const mockVerified = true;
-        if (mockVerified) {
-            loginFailCount = 0;
-            showToast('身份验证成功，账号已解冻！', 'success');
-            setTimeout(() => {
-                backToLoginFlow();
-            }, 1000);
+    const q1Radios = document.querySelectorAll('input[name="q1"]');
+    const q2Radios = document.querySelectorAll('input[name="q2"]');
+    q1Radios.forEach(r => r.checked = false);
+    q2Radios.forEach(r => r.checked = false);
+    locationConfirm.checked = false;
+
+    switch (config.verificationType) {
+        case 'phone':
+            phoneStep.style.display = 'block';
+            break;
+        case 'location':
+            locationStep.style.display = 'block';
+            break;
+        case 'security':
+            securityStep.style.display = 'block';
+            break;
+    }
+
+    modal.style.display = 'flex';
+}
+
+function closeUnfreezeModal() {
+    const modal = document.getElementById('unfreezeModal');
+    modal.style.display = 'none';
+    
+    if (codeCountdownTimer) {
+        clearInterval(codeCountdownTimer);
+        codeCountdownTimer = null;
+    }
+}
+
+function sendVerificationCode() {
+    if (codeSent) return;
+
+    const sendBtn = document.getElementById('sendCodeBtn');
+    currentCode = Math.floor(100000 + Math.random() * 900000).toString();
+    
+    showToast(`验证码已发送：${currentCode}`, 'info');
+    codeSent = true;
+    sendBtn.disabled = true;
+
+    let countdown = 60;
+    sendBtn.textContent = `${countdown}秒后重新获取`;
+    
+    codeCountdownTimer = setInterval(() => {
+        countdown--;
+        if (countdown <= 0) {
+            clearInterval(codeCountdownTimer);
+            codeCountdownTimer = null;
+            codeSent = false;
+            sendBtn.disabled = false;
+            sendBtn.textContent = '获取验证码';
         } else {
-            showToast('身份验证失败，请重试或联系客服', 'error');
+            sendBtn.textContent = `${countdown}秒后重新获取`;
         }
-    }, 1500);
+    }, 1000);
+}
+
+function verifyAndUnfreeze() {
+    const config = FREEZE_REASONS[currentFreezeType];
+    if (!config) return;
+
+    const phoneStep = document.getElementById('phoneStep');
+    const locationStep = document.getElementById('locationStep');
+    const securityStep = document.getElementById('securityStep');
+    const verificationLoading = document.getElementById('verificationLoading');
+    const confirmBtn = document.getElementById('modalConfirmBtn');
+    const cancelBtn = document.getElementById('modalCancelBtn');
+    const closeBtn = document.getElementById('modalCloseBtn');
+
+    if (config.verificationType === 'phone') {
+        const codeInput = document.getElementById('verifyCode');
+        const codeError = document.getElementById('codeError');
+        const enteredCode = codeInput.value.trim();
+
+        if (!enteredCode) {
+            codeError.style.display = 'block';
+            codeError.textContent = '请输入验证码';
+            return;
+        }
+
+        if (!codeSent || !currentCode) {
+            codeError.style.display = 'block';
+            codeError.textContent = '请先获取验证码';
+            return;
+        }
+
+        if (enteredCode !== currentCode) {
+            codeError.style.display = 'block';
+            codeError.textContent = '验证码错误，请重新输入';
+            return;
+        }
+
+        codeError.style.display = 'none';
+    } else if (config.verificationType === 'location') {
+        const locationConfirm = document.getElementById('locationConfirm');
+        if (!locationConfirm.checked) {
+            showToast('请勾选确认是本人操作', 'error');
+            return;
+        }
+    } else if (config.verificationType === 'security') {
+        const q1Checked = document.querySelector('input[name="q1"]:checked');
+        const q2Checked = document.querySelector('input[name="q2"]:checked');
+        
+        if (!q1Checked || !q2Checked) {
+            showToast('请完成所有安全问题', 'error');
+            return;
+        }
+
+        if (q1Checked.value === 'yes') {
+            showToast('检测到您认为账号可能被盗用，请立即联系客服处理', 'warning');
+            return;
+        }
+    }
+
+    phoneStep.style.display = 'none';
+    locationStep.style.display = 'none';
+    securityStep.style.display = 'none';
+    verificationLoading.style.display = 'flex';
+    confirmBtn.disabled = true;
+    cancelBtn.disabled = true;
+    closeBtn.disabled = true;
+
+    setTimeout(() => {
+        loginFailCount = 0;
+        showToast('身份验证成功，账号已解冻！', 'success');
+        closeUnfreezeModal();
+        setTimeout(() => {
+            backToLoginFlow();
+        }, 500);
+    }, 2000);
+}
+
+function handleUnfreeze() {
+    openUnfreezeModal();
 }
 
 function backToLoginFlow() {
@@ -262,21 +441,6 @@ function backToLoginFlow() {
 }
 
 // ============================================
-// Helper: Simulate Different Freeze Scenarios
-// ============================================
-function getRandomFreezeType() {
-    const types = Object.keys(FREEZE_REASONS);
-    const weights = [0.5, 0.3, 0.2];
-    const random = Math.random();
-    let cumulative = 0;
-    for (let i = 0; i < types.length; i++) {
-        cumulative += weights[i];
-        if (random < cumulative) return types[i];
-    }
-    return types[0];
-}
-
-// ============================================
 // Validation & Login Logic
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -285,6 +449,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const passwordInput = document.getElementById('password');
     const unfreezeBtn = document.getElementById('unfreezeBtn');
     const backToLoginBtn = document.getElementById('backToLoginBtn');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const modalCancelBtn = document.getElementById('modalCancelBtn');
+    const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+    const sendCodeBtn = document.getElementById('sendCodeBtn');
+    const verifyCodeInput = document.getElementById('verifyCode');
+    const locationConfirm = document.getElementById('locationConfirm');
 
     if (unfreezeBtn) {
         unfreezeBtn.addEventListener('click', handleUnfreeze);
@@ -293,6 +463,58 @@ document.addEventListener('DOMContentLoaded', () => {
     if (backToLoginBtn) {
         backToLoginBtn.addEventListener('click', backToLoginFlow);
     }
+
+    if (modalCloseBtn) {
+        modalCloseBtn.addEventListener('click', closeUnfreezeModal);
+    }
+
+    if (modalCancelBtn) {
+        modalCancelBtn.addEventListener('click', closeUnfreezeModal);
+    }
+
+    if (modalConfirmBtn) {
+        modalConfirmBtn.addEventListener('click', verifyAndUnfreeze);
+    }
+
+    if (sendCodeBtn) {
+        sendCodeBtn.addEventListener('click', sendVerificationCode);
+    }
+
+    if (verifyCodeInput) {
+        verifyCodeInput.addEventListener('input', () => {
+            const codeError = document.getElementById('codeError');
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            const value = verifyCodeInput.value.trim();
+            codeError.style.display = 'none';
+            confirmBtn.disabled = value.length !== 6;
+        });
+    }
+
+    if (locationConfirm) {
+        locationConfirm.addEventListener('change', () => {
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            confirmBtn.disabled = !locationConfirm.checked;
+        });
+    }
+
+    const q1Radios = document.querySelectorAll('input[name="q1"]');
+    const q2Radios = document.querySelectorAll('input[name="q2"]');
+    
+    const checkSecurityQuestions = () => {
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        const q1Checked = document.querySelector('input[name="q1"]:checked');
+        const q2Checked = document.querySelector('input[name="q2"]:checked');
+        confirmBtn.disabled = !q1Checked || !q2Checked;
+    };
+
+    q1Radios.forEach(radio => radio.addEventListener('change', checkSecurityQuestions));
+    q2Radios.forEach(radio => radio.addEventListener('change', checkSecurityQuestions));
+
+    document.getElementById('unfreezeModal').addEventListener('click', (e) => {
+        if (e.target.id === 'unfreezeModal') {
+            closeUnfreezeModal();
+        }
+    });
 
     if (loginBtn) {
         loginBtn.addEventListener('click', () => {
@@ -316,10 +538,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (loginFailCount >= MAX_LOGIN_ATTEMPTS) {
                 showToast('密码错误次数过多，账号即将被冻结...', 'error');
                 setTimeout(() => {
-                    const freezeType = loginFailCount >= MAX_LOGIN_ATTEMPTS + 2 
-                        ? getRandomFreezeType() 
-                        : 'consecutive_failures';
-                    showFrozenView(freezeType);
+                    showFrozenView('consecutive_failures');
                 }, 800);
                 return;
             }
@@ -329,16 +548,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast(`密码错误，您还有 ${remainingAttempts} 次尝试机会`, 'error');
             } else {
                 showToast('账号或密码错误，请重新输入', 'error');
-            }
-
-            if (loginFailCount === 3) {
-                setTimeout(() => {
-                    showFrozenView('location_risk');
-                }, 500);
-            } else if (loginFailCount === 4) {
-                setTimeout(() => {
-                    showFrozenView('complaint_protection');
-                }, 500);
             }
         });
     }
